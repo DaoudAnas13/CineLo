@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "807078406684",
+    "project_id": "cinelo-app-2025",
+    "storage_bucket": "cinelo-app-2025.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:807078406684:android:df3d04602c3fca47750dd9",
+        "android_client_info": {
+          "package_name": "com.example.myapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYxQud06nelhbI69KCyJx_aXsGR6LtDJ4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
