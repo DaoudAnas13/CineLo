@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../data/mock/mock_data.dart';
 import '../data/models/movie_model.dart';
 import '../data/models/ticket_model.dart';
+import '../data/models/post_model.dart';
 
 // --- Repositories (Simplified for brevity) ---
 
@@ -53,6 +54,62 @@ class CommunityRepository {
       }
     } catch (e) {
       developer.log('Error fetching posts: $e', name: 'CommunityRepository');
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> createPost({
+    required String username,
+    required String content,
+  }) async {
+    developer.log('Creating new post...', name: 'CommunityRepository');
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/posts'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'username': username,
+          'content': content,
+          'likes': 0,
+        }),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        developer.log('Post created successfully', name: 'CommunityRepository');
+        final Map<String, dynamic> jsonData = jsonDecode(response.body);
+        return jsonData;
+      } else {
+        developer.log('Failed to create post: ${response.statusCode}', name: 'CommunityRepository');
+        throw Exception('Failed to create post: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error creating post: $e', name: 'CommunityRepository');
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> updatePostLikes({
+    required dynamic postId,
+    required int likes,
+  }) async {
+    developer.log('Updating post likes...', name: 'CommunityRepository');
+    try {
+      final response = await http.put(
+        Uri.parse('$baseUrl/posts/$postId'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'likes': likes}),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Post likes updated successfully', name: 'CommunityRepository');
+        final Map<String, dynamic> jsonData = jsonDecode(response.body);
+        return jsonData;
+      } else {
+        developer.log('Failed to update post: ${response.statusCode}', name: 'CommunityRepository');
+        throw Exception('Failed to update post: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error updating post: $e', name: 'CommunityRepository');
       rethrow;
     }
   }
@@ -176,6 +233,13 @@ final communityPostsProvider = FutureProvider((ref) async {
   return ref.read(communityRepositoryProvider).getPosts(skip: 0, limit: 10);
 });
 
+final createPostProvider = FutureProvider.family<Map<String, dynamic>, Map<String, String>>((ref, postData) async {
+  return ref.read(communityRepositoryProvider).createPost(
+    username: postData['username']!,
+    content: postData['content']!,
+  );
+});
+
 final cinemasProvider = FutureProvider((ref) async {
   return ref.read(cinemaRepositoryProvider).getCinemas(skip: 0, limit: 10);
 });
@@ -190,6 +254,18 @@ final quizzesProvider = FutureProvider((ref) async {
 
 final ticketsProvider = FutureProvider<List<Ticket>>((ref) async {
   return ref.read(ticketRepositoryProvider).getTickets(skip: 0, limit: 10);
+});
+
+// Liked Posts State
+final likedPostsProvider = StateProvider<Set<dynamic>>((ref) {
+  return {};
+});
+
+// Update post likes provider
+final updatePostLikesProvider = FutureProvider.family<Map<String, dynamic>, Map<String, dynamic>>((ref, params) async {
+  final postId = params['postId'];
+  final likes = params['likes'] as int;
+  return ref.read(communityRepositoryProvider).updatePostLikes(postId: postId, likes: likes);
 });
 
 // Cart State
