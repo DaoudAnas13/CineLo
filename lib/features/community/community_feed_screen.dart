@@ -10,12 +10,10 @@ class CommunityFeedScreen extends ConsumerStatefulWidget {
 }
 
 class _CommunityFeedScreenState extends ConsumerState<CommunityFeedScreen> {
-  final _usernameController = TextEditingController();
   final _contentController = TextEditingController();
 
   @override
   void dispose() {
-    _usernameController.dispose();
     _contentController.dispose();
     super.dispose();
   }
@@ -29,14 +27,6 @@ class _CommunityFeedScreenState extends ConsumerState<CommunityFeedScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                controller: _usernameController,
-                decoration: InputDecoration(
-                  hintText: 'Username',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-              ),
-              const SizedBox(height: 12),
               TextField(
                 controller: _contentController,
                 decoration: InputDecoration(
@@ -63,23 +53,21 @@ class _CommunityFeedScreenState extends ConsumerState<CommunityFeedScreen> {
   }
 
   Future<void> _createPost(BuildContext context) async {
-    final username = _usernameController.text.trim();
     final content = _contentController.text.trim();
 
-    if (username.isEmpty || content.isEmpty) {
+    if (content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in all fields')),
+        const SnackBar(content: Text('Please enter some content')),
       );
       return;
     }
 
     try {
       final result = await ref.read(createPostProvider(
-        {'username': username, 'content': content},
+        {'username': 'John Doe', 'content': content},
       ).future);
 
       if (mounted) {
-        _usernameController.clear();
         _contentController.clear();
         Navigator.pop(context);
 
