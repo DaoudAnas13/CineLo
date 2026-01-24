@@ -107,12 +107,38 @@ class CinemaRepository {
   }
 }
 
+class QuizRepository {
+  final String baseUrl = 'http://localhost:8000/api';
+
+  Future<List<Map<String, dynamic>>> getQuizzes({int skip = 0, int limit = 10}) async {
+    developer.log('Fetching quizzes from API...', name: 'QuizRepository');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/quizzes?skip=$skip&limit=$limit'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Got quizzes', name: 'QuizRepository');
+        final List<dynamic> jsonData = jsonDecode(response.body);
+        return jsonData.map((quiz) => Map<String, dynamic>.from(quiz as Map)).toList();
+      } else {
+        developer.log('Failed to fetch quizzes: ${response.statusCode}', name: 'QuizRepository');
+        throw Exception('Failed to load quizzes: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error fetching quizzes: $e', name: 'QuizRepository');
+      rethrow;
+    }
+  }
+}
+
 // --- Providers ---
 
 final movieRepositoryProvider = Provider((ref) => MovieRepository());
 final communityRepositoryProvider = Provider((ref) => CommunityRepository());
 final shopRepositoryProvider = Provider((ref) => ShopRepository());
 final cinemaRepositoryProvider = Provider((ref) => CinemaRepository());
+final quizRepositoryProvider = Provider((ref) => QuizRepository());
 
 // Data Providers
 final nowPlayingMoviesProvider = FutureProvider<List<Movie>>((ref) async {
@@ -129,6 +155,10 @@ final cinemasProvider = FutureProvider((ref) async {
 
 final productsProvider = FutureProvider((ref) async {
   return ref.read(shopRepositoryProvider).getProducts(skip: 0, limit: 10);
+});
+
+final quizzesProvider = FutureProvider((ref) async {
+  return ref.read(quizRepositoryProvider).getQuizzes(skip: 0, limit: 10);
 });
 
 // Cart State
