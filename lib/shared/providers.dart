@@ -167,6 +167,25 @@ class CommunityRepository {
       rethrow;
     }
   }
+
+  Future<void> deletePost(String postId) async {
+    developer.log('Deleting post $postId...', name: 'CommunityRepository');
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/posts/$postId'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        developer.log('Post deleted successfully', name: 'CommunityRepository');
+      } else {
+        developer.log('Failed to delete post: ${response.statusCode}', name: 'CommunityRepository');
+        throw Exception('Failed to delete post: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error deleting post: $e', name: 'CommunityRepository');
+      rethrow;
+    }
+  }
 }
 
 class ShopRepository {
@@ -421,6 +440,10 @@ final updatePostLikesProvider = FutureProvider.family<Map<String, dynamic>, Map<
   final postId = params['postId'];
   final likes = params['likes'] as int;
   return ref.read(communityRepositoryProvider).updatePostLikes(postId: postId, likes: likes);
+});
+
+final deletePostProvider = FutureProvider.family<void, String>((ref, postId) async {
+  return ref.read(communityRepositoryProvider).deletePost(postId);
 });
 
 // Cart State

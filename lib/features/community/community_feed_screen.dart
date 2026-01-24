@@ -133,6 +133,20 @@ class _CommunityFeedScreenState extends ConsumerState<CommunityFeedScreen> {
                   )
                 ],
               ),
+              trailing: PopupMenuButton(
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    child: const Row(
+                      children: [
+                        Icon(Icons.delete, color: Colors.red),
+                        SizedBox(width: 8),
+                        Text('Delete'),
+                      ],
+                    ),
+                    onTap: () => _deletePost(post['id'] as String),
+                  ),
+                ],
+              ),
             );
           },
         ),
@@ -177,6 +191,27 @@ class _CommunityFeedScreenState extends ConsumerState<CommunityFeedScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error updating like: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _deletePost(String postId) async {
+    try {
+      await ref.read(deletePostProvider(postId).future);
+      
+      if (mounted) {
+        // Refresh the posts
+        ref.refresh(communityPostsProvider);
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Post deleted successfully!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error deleting post: $e')),
         );
       }
     }
