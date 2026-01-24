@@ -211,6 +211,56 @@ class ShopRepository {
       rethrow;
     }
   }
+
+  Future<Map<String, dynamic>> createProduct({
+    required String name,
+    required double price,
+    required String image,
+  }) async {
+    developer.log('Creating new product...', name: 'ShopRepository');
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/products'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'name': name,
+          'price': price,
+          'image': image,
+        }),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        developer.log('Product created successfully', name: 'ShopRepository');
+        final Map<String, dynamic> jsonData = jsonDecode(response.body);
+        return jsonData;
+      } else {
+        developer.log('Failed to create product: ${response.statusCode}', name: 'ShopRepository');
+        throw Exception('Failed to create product: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error creating product: $e', name: 'ShopRepository');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteProduct(String productId) async {
+    developer.log('Deleting product $productId...', name: 'ShopRepository');
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/products/$productId'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        developer.log('Product deleted successfully', name: 'ShopRepository');
+      } else {
+        developer.log('Failed to delete product: ${response.statusCode}', name: 'ShopRepository');
+        throw Exception('Failed to delete product: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error deleting product: $e', name: 'ShopRepository');
+      rethrow;
+    }
+  }
 }
 
 class CinemaRepository {
@@ -420,6 +470,18 @@ final deleteCinemaProvider = FutureProvider.family<void, String>((ref, cinemaId)
 
 final productsProvider = FutureProvider((ref) async {
   return ref.read(shopRepositoryProvider).getProducts(skip: 0, limit: 10);
+});
+
+final createProductProvider = FutureProvider.family<Map<String, dynamic>, Map<String, dynamic>>((ref, productData) async {
+  return ref.read(shopRepositoryProvider).createProduct(
+    name: productData['name'] as String,
+    price: productData['price'] as double,
+    image: productData['image'] as String,
+  );
+});
+
+final deleteProductProvider = FutureProvider.family<void, String>((ref, productName) async {
+  return ref.read(shopRepositoryProvider).deleteProduct(productName);
 });
 
 final quizzesProvider = FutureProvider((ref) async {
