@@ -10,6 +10,7 @@ import '../features/shop/shop_screen.dart';
 import '../features/quiz/daily_quiz_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/tickets/booking_screen.dart';
+import '../features/tickets/tickets_list_screen.dart';
 import '../data/models/movie_model.dart';
 
 final goRouterProvider = GoRouter(
@@ -37,6 +38,7 @@ final goRouterProvider = GoRouter(
         GoRoute(path: '/shop', builder: (context, state) => const ShopScreen()),
         GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
         GoRoute(path: '/quiz', builder: (context, state) => const DailyQuizScreen()),
+        GoRoute(path: '/tickets', builder: (context, state) => const TicketsListScreen()),
       ],
     ),
   ],

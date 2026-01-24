@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import '../data/mock/mock_data.dart';
 import '../data/models/movie_model.dart';
+import '../data/models/ticket_model.dart';
 
 // --- Repositories (Simplified for brevity) ---
 
@@ -132,6 +133,31 @@ class QuizRepository {
   }
 }
 
+class TicketRepository {
+  final String baseUrl = 'http://localhost:8000/api';
+
+  Future<List<Ticket>> getTickets({int skip = 0, int limit = 10}) async {
+    developer.log('Fetching tickets from API...', name: 'TicketRepository');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/tickets?skip=$skip&limit=$limit'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Got tickets', name: 'TicketRepository');
+        final List<dynamic> jsonData = jsonDecode(response.body);
+        return jsonData.map((ticket) => Ticket.fromJson(ticket as Map<String, dynamic>)).toList();
+      } else {
+        developer.log('Failed to fetch tickets: ${response.statusCode}', name: 'TicketRepository');
+        throw Exception('Failed to load tickets: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error fetching tickets: $e', name: 'TicketRepository');
+      rethrow;
+    }
+  }
+}
+
 // --- Providers ---
 
 final movieRepositoryProvider = Provider((ref) => MovieRepository());
@@ -139,6 +165,7 @@ final communityRepositoryProvider = Provider((ref) => CommunityRepository());
 final shopRepositoryProvider = Provider((ref) => ShopRepository());
 final cinemaRepositoryProvider = Provider((ref) => CinemaRepository());
 final quizRepositoryProvider = Provider((ref) => QuizRepository());
+final ticketRepositoryProvider = Provider((ref) => TicketRepository());
 
 // Data Providers
 final nowPlayingMoviesProvider = FutureProvider<List<Movie>>((ref) async {
@@ -159,6 +186,10 @@ final productsProvider = FutureProvider((ref) async {
 
 final quizzesProvider = FutureProvider((ref) async {
   return ref.read(quizRepositoryProvider).getQuizzes(skip: 0, limit: 10);
+});
+
+final ticketsProvider = FutureProvider<List<Ticket>>((ref) async {
+  return ref.read(ticketRepositoryProvider).getTickets(skip: 0, limit: 10);
 });
 
 // Cart State

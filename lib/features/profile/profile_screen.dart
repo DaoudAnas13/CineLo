@@ -19,7 +19,12 @@ class ProfileScreen extends StatelessWidget {
           const Center(child: Text("John Doe", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold))),
           const Center(child: Text(userEmail, style: TextStyle(color: Colors.grey))),
           const SizedBox(height: 30),
-          const ListTile(leading: Icon(Icons.local_activity, color: Colors.red), title: Text('My Tickets'), trailing: Icon(Icons.chevron_right)),
+          ListTile(
+            leading: const Icon(Icons.local_activity, color: Colors.red),
+            title: const Text('My Tickets'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/tickets'),
+          ),
           const ListTile(leading: Icon(Icons.favorite, color: Colors.red), title: Text('Watchlist'), trailing: Icon(Icons.chevron_right)),
           const ListTile(leading: Icon(Icons.emoji_events, color: Colors.amber), title: Text('Achievements'), subtitle: Text('Quiz Master Level 3'), trailing: Icon(Icons.chevron_right)),
           const Divider(),
