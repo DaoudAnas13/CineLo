@@ -32,6 +32,60 @@ class MovieRepository {
       rethrow;
     }
   }
+
+  Future<Map<String, dynamic>> createMovie({
+    required String title,
+    required String posterUrl,
+    required String synopsis,
+    required double rating,
+    required List<String> genres,
+  }) async {
+    developer.log('Creating new movie...', name: 'MovieRepository');
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/movies'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'title': title,
+          'poster_url': posterUrl,
+          'synopsis': synopsis,
+          'rating': rating,
+          'genres': genres,
+        }),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        developer.log('Movie created successfully', name: 'MovieRepository');
+        final Map<String, dynamic> jsonData = jsonDecode(response.body);
+        return jsonData;
+      } else {
+        developer.log('Failed to create movie: ${response.statusCode}', name: 'MovieRepository');
+        throw Exception('Failed to create movie: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error creating movie: $e', name: 'MovieRepository');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteMovie(String movieId) async {
+    developer.log('Deleting movie $movieId...', name: 'MovieRepository');
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/movies/$movieId'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        developer.log('Movie deleted successfully', name: 'MovieRepository');
+      } else {
+        developer.log('Failed to delete movie: ${response.statusCode}', name: 'MovieRepository');
+        throw Exception('Failed to delete movie: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error deleting movie: $e', name: 'MovieRepository');
+      rethrow;
+    }
+  }
 }
 
 class CommunityRepository {
@@ -248,6 +302,20 @@ final ticketRepositoryProvider = Provider((ref) => TicketRepository());
 // Data Providers
 final nowPlayingMoviesProvider = FutureProvider<List<Movie>>((ref) async {
   return ref.read(movieRepositoryProvider).getNowPlaying(skip: 0, limit: 10);
+});
+
+final createMovieProvider = FutureProvider.family<Map<String, dynamic>, Map<String, dynamic>>((ref, movieData) async {
+  return ref.read(movieRepositoryProvider).createMovie(
+    title: movieData['title'] as String,
+    posterUrl: movieData['posterUrl'] as String,
+    synopsis: movieData['synopsis'] as String,
+    rating: movieData['rating'] as double,
+    genres: List<String>.from(movieData['genres'] as List),
+  );
+});
+
+final deleteMovieProvider = FutureProvider.family<void, String>((ref, movieId) async {
+  return ref.read(movieRepositoryProvider).deleteMovie(movieId);
 });
 
 final communityPostsProvider = FutureProvider((ref) async {
