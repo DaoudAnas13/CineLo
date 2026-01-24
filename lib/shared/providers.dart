@@ -163,6 +163,27 @@ class CinemaRepository {
       rethrow;
     }
   }
+
+  Future<Map<String, dynamic>> getCinemaDetails(String cinemaId) async {
+    developer.log('Fetching cinema details for $cinemaId...', name: 'CinemaRepository');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/cinemas/$cinemaId'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Got cinema details', name: 'CinemaRepository');
+        final Map<String, dynamic> jsonData = jsonDecode(response.body);
+        return jsonData;
+      } else {
+        developer.log('Failed to fetch cinema details: ${response.statusCode}', name: 'CinemaRepository');
+        throw Exception('Failed to load cinema details: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error fetching cinema details: $e', name: 'CinemaRepository');
+      rethrow;
+    }
+  }
 }
 
 class QuizRepository {
@@ -242,6 +263,10 @@ final createPostProvider = FutureProvider.family<Map<String, dynamic>, Map<Strin
 
 final cinemasProvider = FutureProvider((ref) async {
   return ref.read(cinemaRepositoryProvider).getCinemas(skip: 0, limit: 10);
+});
+
+final cinemaDetailsProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, cinemaId) async {
+  return ref.read(cinemaRepositoryProvider).getCinemaDetails(cinemaId);
 });
 
 final productsProvider = FutureProvider((ref) async {

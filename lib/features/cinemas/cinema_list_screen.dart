@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../shared/providers.dart';
 
 class CinemaListScreen extends ConsumerWidget {
@@ -23,7 +24,9 @@ class CinemaListScreen extends ConsumerWidget {
                 title: Text(c['name'] ?? 'Unknown Cinema'),
                 subtitle: Text("${c['distance'] ?? 'N/A'} • ⭐ ${c['rating'] ?? 'N/A'}"),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {}, // Navigate to Cinema Details
+                onTap: () {
+                  context.push('/cinemas/details', extra: c['id'] as String);
+                },
               ),
             );
           },
