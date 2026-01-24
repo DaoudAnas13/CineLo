@@ -1,30 +1,110 @@
+import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import '../data/mock/mock_data.dart';
 import '../data/models/movie_model.dart';
 
 // --- Repositories (Simplified for brevity) ---
 
 class MovieRepository {
-  Future<List<Movie>> getNowPlaying() async {
-    developer.log('Fetching now playing movies...', name: 'MovieRepository');
-    await Future.delayed(const Duration(milliseconds: 800)); // Simulate net lag
-    developer.log('Got now playing movies', name: 'MovieRepository');
-    return MockData.movies;
+  final String baseUrl = 'http://localhost:8000/api';
+
+  Future<List<Movie>> getNowPlaying({int skip = 0, int limit = 10}) async {
+    developer.log('Fetching now playing movies from API...', name: 'MovieRepository');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/movies?skip=$skip&limit=$limit'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Got now playing movies', name: 'MovieRepository');
+        final List<dynamic> jsonData = jsonDecode(response.body);
+        return jsonData.map((movie) => Movie.fromJson(movie as Map<String, dynamic>)).toList();
+      } else {
+        developer.log('Failed to fetch movies: ${response.statusCode}', name: 'MovieRepository');
+        throw Exception('Failed to load movies: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error fetching movies: $e', name: 'MovieRepository');
+      rethrow;
+    }
   }
 }
 
 class CommunityRepository {
-  Future<List<Map<String, dynamic>>> getPosts() async {
-    developer.log('Fetching community posts...', name: 'CommunityRepository');
-    await Future.delayed(const Duration(milliseconds: 500));
-    developer.log('Got community posts', name: 'CommunityRepository');
-    return MockData.communityPosts;
+  final String baseUrl = 'http://localhost:8000/api';
+
+  Future<List<Map<String, dynamic>>> getPosts({int skip = 0, int limit = 10}) async {
+    developer.log('Fetching community posts from API...', name: 'CommunityRepository');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/posts?skip=$skip&limit=$limit'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Got community posts', name: 'CommunityRepository');
+        final List<dynamic> jsonData = jsonDecode(response.body);
+        return jsonData.map((post) => Map<String, dynamic>.from(post as Map)).toList();
+      } else {
+        developer.log('Failed to fetch posts: ${response.statusCode}', name: 'CommunityRepository');
+        throw Exception('Failed to load posts: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error fetching posts: $e', name: 'CommunityRepository');
+      rethrow;
+    }
   }
 }
 
 class ShopRepository {
-  List<Map<String, dynamic>> getProducts() => MockData.products;
+  final String baseUrl = 'http://localhost:8000/api';
+
+  Future<List<Map<String, dynamic>>> getProducts({int skip = 0, int limit = 10}) async {
+    developer.log('Fetching products from API...', name: 'ShopRepository');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/products?skip=$skip&limit=$limit'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Got products', name: 'ShopRepository');
+        final List<dynamic> jsonData = jsonDecode(response.body);
+        return jsonData.map((product) => Map<String, dynamic>.from(product as Map)).toList();
+      } else {
+        developer.log('Failed to fetch products: ${response.statusCode}', name: 'ShopRepository');
+        throw Exception('Failed to load products: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error fetching products: $e', name: 'ShopRepository');
+      rethrow;
+    }
+  }
+}
+
+class CinemaRepository {
+  final String baseUrl = 'http://localhost:8000/api';
+
+  Future<List<Map<String, dynamic>>> getCinemas({int skip = 0, int limit = 10}) async {
+    developer.log('Fetching cinemas from API...', name: 'CinemaRepository');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/cinemas?skip=$skip&limit=$limit'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        developer.log('Got cinemas', name: 'CinemaRepository');
+        final List<dynamic> jsonData = jsonDecode(response.body);
+        return jsonData.map((cinema) => Map<String, dynamic>.from(cinema as Map)).toList();
+      } else {
+        developer.log('Failed to fetch cinemas: ${response.statusCode}', name: 'CinemaRepository');
+        throw Exception('Failed to load cinemas: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error fetching cinemas: $e', name: 'CinemaRepository');
+      rethrow;
+    }
+  }
 }
 
 // --- Providers ---
@@ -32,14 +112,23 @@ class ShopRepository {
 final movieRepositoryProvider = Provider((ref) => MovieRepository());
 final communityRepositoryProvider = Provider((ref) => CommunityRepository());
 final shopRepositoryProvider = Provider((ref) => ShopRepository());
+final cinemaRepositoryProvider = Provider((ref) => CinemaRepository());
 
 // Data Providers
 final nowPlayingMoviesProvider = FutureProvider<List<Movie>>((ref) async {
-  return ref.read(movieRepositoryProvider).getNowPlaying();
+  return ref.read(movieRepositoryProvider).getNowPlaying(skip: 0, limit: 10);
 });
 
 final communityPostsProvider = FutureProvider((ref) async {
-  return ref.read(communityRepositoryProvider).getPosts();
+  return ref.read(communityRepositoryProvider).getPosts(skip: 0, limit: 10);
+});
+
+final cinemasProvider = FutureProvider((ref) async {
+  return ref.read(cinemaRepositoryProvider).getCinemas(skip: 0, limit: 10);
+});
+
+final productsProvider = FutureProvider((ref) async {
+  return ref.read(shopRepositoryProvider).getProducts(skip: 0, limit: 10);
 });
 
 // Cart State

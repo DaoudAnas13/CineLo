@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/mock/mock_data.dart';
 import '../../shared/providers.dart';
 
 class ShopScreen extends ConsumerWidget {
@@ -8,35 +7,39 @@ class ShopScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final products = MockData.products;
+    final productsAsync = ref.watch(productsProvider);
     final cart = ref.watch(cartProvider);
     final notifier = ref.read(cartProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: Text('Snack Shop (${cart.length}) 🍿')),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, childAspectRatio: 0.9, crossAxisSpacing: 16, mainAxisSpacing: 16
+      body: productsAsync.when(
+        data: (products) => GridView.builder(
+          padding: const EdgeInsets.all(16),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2, childAspectRatio: 0.9, crossAxisSpacing: 16, mainAxisSpacing: 16
+          ),
+          itemCount: products.length,
+          itemBuilder: (context, index) {
+            final product = products[index];
+            return Card(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(product['image'] ?? '🛍️', style: const TextStyle(fontSize: 40)),
+                  Text(product['name'] ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text("\$${product['price'] ?? 0}"),
+                  TextButton(
+                    onPressed: () => notifier.addToCart(product),
+                    child: const Text("Add to Cart"),
+                  )
+                ],
+              ),
+            );
+          },
         ),
-        itemCount: products.length,
-        itemBuilder: (context, index) {
-          final product = products[index];
-          return Card(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(product['image'], style: const TextStyle(fontSize: 40)),
-                Text(product['name'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text("\$${product['price']}"),
-                TextButton(
-                  onPressed: () => notifier.addToCart(product),
-                  child: const Text("Add to Cart"),
-                )
-              ],
-            ),
-          );
-        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, s) => Center(child: Text('Error: $e')),
       ),
       bottomSheet: cart.isNotEmpty ? Container(
         padding: const EdgeInsets.all(16),
