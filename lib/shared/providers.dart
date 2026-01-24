@@ -238,6 +238,56 @@ class CinemaRepository {
       rethrow;
     }
   }
+
+  Future<Map<String, dynamic>> createCinema({
+    required String name,
+    required String distance,
+    required double rating,
+  }) async {
+    developer.log('Creating new cinema...', name: 'CinemaRepository');
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/cinemas'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'name': name,
+          'distance': distance,
+          'rating': rating,
+        }),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        developer.log('Cinema created successfully', name: 'CinemaRepository');
+        final Map<String, dynamic> jsonData = jsonDecode(response.body);
+        return jsonData;
+      } else {
+        developer.log('Failed to create cinema: ${response.statusCode}', name: 'CinemaRepository');
+        throw Exception('Failed to create cinema: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error creating cinema: $e', name: 'CinemaRepository');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteCinema(String cinemaId) async {
+    developer.log('Deleting cinema $cinemaId...', name: 'CinemaRepository');
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/cinemas/$cinemaId'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        developer.log('Cinema deleted successfully', name: 'CinemaRepository');
+      } else {
+        developer.log('Failed to delete cinema: ${response.statusCode}', name: 'CinemaRepository');
+        throw Exception('Failed to delete cinema: ${response.statusCode}');
+      }
+    } catch (e) {
+      developer.log('Error deleting cinema: $e', name: 'CinemaRepository');
+      rethrow;
+    }
+  }
 }
 
 class QuizRepository {
@@ -335,6 +385,18 @@ final cinemasProvider = FutureProvider((ref) async {
 
 final cinemaDetailsProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, cinemaId) async {
   return ref.read(cinemaRepositoryProvider).getCinemaDetails(cinemaId);
+});
+
+final createCinemaProvider = FutureProvider.family<Map<String, dynamic>, Map<String, dynamic>>((ref, cinemaData) async {
+  return ref.read(cinemaRepositoryProvider).createCinema(
+    name: cinemaData['name'] as String,
+    distance: cinemaData['distance'] as String,
+    rating: cinemaData['rating'] as double,
+  );
+});
+
+final deleteCinemaProvider = FutureProvider.family<void, String>((ref, cinemaId) async {
+  return ref.read(cinemaRepositoryProvider).deleteCinema(cinemaId);
 });
 
 final productsProvider = FutureProvider((ref) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'dart:math';
 import '../../shared/providers.dart';
 
@@ -17,6 +18,47 @@ class CinemaDetailsScreen extends ConsumerWidget {
   final String cinemaId;
 
   const CinemaDetailsScreen({super.key, required this.cinemaId});
+
+  void _deleteCinema(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Cinema'),
+        content: const Text('Are you sure you want to delete this cinema?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              try {
+                await ref.read(deleteCinemaProvider(cinemaId).future);
+                if (context.mounted) {
+                  // Refresh the cinemas list
+                  ref.refresh(cinemasProvider);
+                  Navigator.pop(context);
+                  context.pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Cinema deleted successfully!')),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error deleting cinema: $e')),
+                  );
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,6 +201,19 @@ class CinemaDetailsScreen extends ConsumerWidget {
                       label: const Text('Call Cinema'),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () => _deleteCinema(context, ref),
+                      icon: const Icon(Icons.delete),
+                      label: const Text('Delete Cinema'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red.shade100,
+                        foregroundColor: Colors.red,
                       ),
                     ),
                   ),
